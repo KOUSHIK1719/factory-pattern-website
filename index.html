@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Factory Pattern Demo — Shapes Factory</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#7dd3fc;--muted:#94a3b8}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:linear-gradient(180deg,#071026 0%, #08122a 100%);color:#e6eef8;display:flex;align-items:center;justify-content:center;padding:32px}
+    .container{width:100%;max-width:980px;background:rgba(255,255,255,0.02);border-radius:12px;padding:20px;box-shadow:0 8px 30px rgba(2,6,23,0.7)}
+    h1{margin:0 0 6px;font-size:22px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    .card{background:var(--card);padding:14px;border-radius:10px}
+    label{display:block;margin-bottom:6px;font-size:13px;color:var(--muted)}
+    select,input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    button{margin-top:10px;padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#012;cursor:pointer}
+    pre{background:rgba(0,0,0,0.25);padding:14px;border-radius:8px;overflow:auto}
+    .canvas{height:260px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .shape{display:flex;align-items:center;justify-content:center}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .badge{display:inline-block;background:rgba(255,255,255,0.04);padding:6px 8px;border-radius:999px;margin-right:8px}
+    .row{display:flex;gap:8px;align-items:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h1>Factory Pattern — Shapes Demo</h1>
+        <p class="lead">Interactive explanation of the Factory Design Pattern using plain JavaScript. Create shapes through a factory and see how client code stays decoupled from concrete classes.</p>
+      </div>
+      <div style="text-align:right">
+        <span class="badge">Vanilla JS</span>
+        <span class="badge">Single file</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <label for="shapeType">Choose a shape type</label>
+        <select id="shapeType">
+          <option value="circle">Circle</option>
+          <option value="square">Square</option>
+          <option value="triangle">Triangle</option>
+          <option value="roundedSquare">Rounded Square</option>
+        </select>
+
+        <label for="size">Size (px)</label>
+        <input id="size" type="number" value="80" min="10" max="300" />
+
+        <label for="color">Color (CSS)</label>
+        <input id="color" type="text" value="#7dd3fc" />
+
+        <button id="createBtn">Create shape</button>
+
+        <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0" />
+
+        <strong>Factory output</strong>
+        <pre id="log">Factory ready — choose a shape and click Create.</pre>
+      </div>
+
+      <div>
+        <div class="card">
+          <strong>Canvas</strong>
+          <div class="canvas" id="canvas">
+            <div class="shape" id="shapeHolder">(no shape yet)</div>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <strong>Source (simplified)</strong>
+          <pre id="code">// Factory, Products, Client — see JavaScript below</pre>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div>How to deploy on GitHub Pages: create a new repo, push this single HTML file as <code>index.html</code> to the <code>main</code> branch, then enable GitHub Pages (source: main / root). Or place this file in a <code>/docs</code> folder and select that as the source. See README for exact steps.</div>
+    </footer>
+  </div>
+
+<script>
+// --- Factory Pattern implementation (client-visible, easy to inspect) ---
+// Products (concrete classes)
+class Circle {
+  constructor(size, color) { this.size = size; this.color = color }
+  draw() {
+    const el = document.createElement('div')
+    el.style.width = el.style.height = this.size + 'px'
+    el.style.borderRadius = '50%'
+    el.style.background = this.color
+    return el
+  }
+  description() { return `Circle(size=${this.size}, color=${this.color})` }
+}
+
+class Square {
+  constructor(size, color) { this.size = size; this.color = color }
+  draw() {
+    const el = document.createElement('div')
+    el.style.width = el.style.height = this.size + 'px'
+    el.style.background = this.color
+    return el
+  }
+  description() { return `Square(size=${this.size}, color=${this.color})` }
+}
+
+class Triangle {
+  constructor(size, color) { this.size = size; this.color = color }
+  draw() {
+    const el = document.createElement('div')
+    el.style.width = 0
+    el.style.height = 0
+    el.style.borderLeft = this.size/2 + 'px solid transparent'
+    el.style.borderRight = this.size/2 + 'px solid transparent'
+    el.style.borderBottom = this.size + 'px solid ' + this.color
+    return el
+  }
+  description() { return `Triangle(size=${this.size}, color=${this.color})` }
+}
+
+class RoundedSquare {
+  constructor(size, color) { this.size = size; this.color = color }
+  draw() {
+    const el = document.createElement('div')
+    el.style.width = el.style.height = this.size + 'px'
+    el.style.background = this.color
+    el.style.borderRadius = Math.max(6, this.size*0.15) + 'px'
+    return el
+  }
+  description() { return `RoundedSquare(size=${this.size}, color=${this.color})` }
+}
+
+// Factory — central place that creates products based on input
+class ShapeFactory {
+  static create(type, opts = {}) {
+    const size = Number(opts.size) || 50
+    const color = opts.color || '#7dd3fc'
+    switch (type) {
+      case 'circle': return new Circle(size,color)
+      case 'square': return new Square(size,color)
+      case 'triangle': return new Triangle(size,color)
+      case 'roundedSquare': return new RoundedSquare(size,color)
+      default: throw new Error('Unknown shape type: '+type)
+    }
+  }
+}
+
+// Client code — uses factory and only depends on interface (draw(), description())
+const $type = document.getElementById('shapeType')
+const $size = document.getElementById('size')
+const $color = document.getElementById('color')
+const $btn = document.getElementById('createBtn')
+const $log = document.getElementById('log')
+const $code = document.getElementById('code')
+const $holder = document.getElementById('shapeHolder')
+
+$code.textContent = `// ShapeFactory.create(type, {size,color})\n// Returns an object with .draw() and .description()`
+
+$btn.addEventListener('click', () => {
+  try {
+    const type = $type.value
+    const shape = ShapeFactory.create(type, { size: Number($size.value), color: $color.value })
+
+    // render
+    $holder.innerHTML = ''
+    $holder.appendChild(shape.draw())
+
+    // log
+    $log.textContent = 'Created: ' + shape.description() + '\nFactory method shielded client from concrete classes.'
+
+  } catch (err) {
+    $log.textContent = 'Error: ' + err.message
+  }
+})
+
+/*
+  Notes & Deployment (short):
+  - This is a single-file demo. To publish on GitHub Pages:
+    1. Create a new GitHub repository (e.g., factory-pattern-demo).
+    2. Add this file as index.html at the repository root on the main branch.
+    3. Commit and push.
+    4. In GitHub repo Settings -> Pages -> Source: choose branch 'main' and folder '/ (root)'.
+    5. Save — your site will be available at https://<your-username>.github.io/<repo-name>/ within a minute.
+
+  - Alternative: Put file in /docs and choose 'main / docs' as source.
+*/
+</script>
+</body>
+</html>
